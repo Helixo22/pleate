@@ -16,6 +16,13 @@ export type UsageSegment = {
   tone?: "accent" | "neutral";
 };
 
+export type UsageMeterLabels = {
+  /** Word between used and max in the total line and the accessible value, e.g. "di". */
+  of?: string;
+  /** Word after the total in the accessible value, e.g. "usati". */
+  used?: string;
+};
+
 export type UsageMeterProps = {
   segments: UsageSegment[];
   max: number;
@@ -29,6 +36,8 @@ export type UsageMeterProps = {
   dangerAt?: number;
   format?: Intl.NumberFormatOptions;
   locale?: string;
+  /** Text for other languages; the figures follow `locale`. */
+  labels?: UsageMeterLabels;
   className?: string;
 };
 
@@ -41,8 +50,10 @@ const NEUTRAL = [
   "bg-[color-mix(in_oklab,var(--pl-fg)_22%,transparent)]",
 ];
 const DEFAULT_FORMAT: Intl.NumberFormatOptions = { maximumFractionDigits: 1 };
+const L = { of: "of", used: "used" };
 
-export function UsageMeter({ segments, max, label, unit, warnAt = 0.8, dangerAt = 0.95, format = DEFAULT_FORMAT, locale, className }: UsageMeterProps) {
+export function UsageMeter({ segments, max, label, unit, warnAt = 0.8, dangerAt = 0.95, format = DEFAULT_FORMAT, locale, labels, className }: UsageMeterProps) {
+  const l = { ...L, ...labels };
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
@@ -67,7 +78,7 @@ export function UsageMeter({ segments, max, label, unit, warnAt = 0.8, dangerAt 
           {label}
         </span>
         <span className="pl-tabular shrink-0 text-subhead text-fg-muted" aria-hidden="true">
-          <Odometer value={used} format={format} locale={locale} className={FIGURE[state]} /> of {fmt.format(max)}
+          <Odometer value={used} format={format} locale={locale} className={FIGURE[state]} /> {l.of} {fmt.format(max)}
           {u}
         </span>
       </div>
@@ -78,7 +89,7 @@ export function UsageMeter({ segments, max, label, unit, warnAt = 0.8, dangerAt 
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.min(used, max)}
-        aria-valuetext={`${fmt.format(used)} of ${fmt.format(max)}${u} used, ${Math.round(ratio * 100)}%`}
+        aria-valuetext={`${fmt.format(used)} ${l.of} ${fmt.format(max)}${u} ${l.used}, ${Math.round(ratio * 100)}%`}
         className="h-3 w-full overflow-hidden rounded-[0.25rem] bg-fill-2"
       >
         <div
