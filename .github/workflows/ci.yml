@@ -36,6 +36,8 @@ jobs:
       - run: docker compose up -d --wait mongo
         working-directory: .
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext  # msgfmt, for the translation tests
+      # The tests import the optional features too (AI chat, billing, file storage).
+      - run: uv sync --all-extras
       - run: uv run ruff check .
       - run: uv run pytest -q
